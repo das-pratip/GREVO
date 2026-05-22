@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grevo — Sign In</title>
+  <!-- Google Fonts removed: blocked by MV3 CSP. System-font fallbacks used. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-50:  #f0fdf4;
+      --green-100: #dcfce7;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-800: #166534;
+      --border: #e4ebe4;
+      --text: #0f1a0f;
+      --muted: #7a9c7a;
+      /* System-font stack replacing Google Fonts */
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--green-50);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(22,163,74,.06) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(22,163,74,.08) 0%, transparent 50%);
+    }
+
+    .login-card {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 44px 40px;
+      width: min(420px, 94vw);
+      box-shadow: 0 12px 48px rgba(0,0,0,.09), 0 4px 16px rgba(0,0,0,.05);
+      text-align: center;
+      animation: cardIn .35s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform: translateY(20px) scale(.97); }
+      to   { opacity:1; transform: translateY(0)    scale(1);   }
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      border-radius: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(22,163,74,.35);
+    }
+    .logo svg { width: 36px; height: 36px; color: white; }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+
+    .tagline {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 36px;
+      line-height: 1.5;
+    }
+
+    .guest-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 13px 20px;
+      border: 1.5px solid var(--green-600);
+      border-radius: 10px;
+      background: var(--green-50);
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green-800);
+      transition: all .2s;
+      margin-bottom: 20px;
+    }
+    .guest-btn:hover {
+      background: var(--green-100);
+      box-shadow: 0 2px 8px rgba(22,163,74,.15);
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    #errorBanner {
+      display: none;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #b91c1c;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M16 4C9.373 4 4 9.373 4 16c0 3.93 1.79 7.44 4.6 9.77C10.04 20.1 12.8 16.5 16 16.5c3.2 0 5.96 3.6 7.4 9.27C26.21 23.44 28 19.93 28 16c0-6.627-5.373-12-12-12z" fill="currentColor" opacity="0.3"/>
+        <path d="M16 16.5c-3.2 0-5.96 3.6-7.4 9.27A11.93 11.93 0 0016 28c2.97 0 5.69-1.08 7.8-2.86-1.44-5.67-4.2-9.14-7.8-9.14z" fill="currentColor"/>
+        <circle cx="16" cy="11" r="4" fill="currentColor" opacity="0.6"/>
+      </svg>
+    </div>
+
+    <h1>Welcome to Grevo</h1>
+    <p class="tagline">Track your eco-friendly shopping journey and sustainability insights.</p>
+
+    <div id="errorBanner"></div>
+
+    <!-- Guest / skip login (Google SSO removed — not allowed in MV3 extension pages) -->
+    <button class="guest-btn" id="guestBtn">
+      🌱 Continue as Guest
+    </button>
+
+    <p class="footer-note">
+      Your data stays on your device. Grevo never sends personal information to any server.
+    </p>
+  </div>
+
+  <!-- All JS in external file — inline scripts blocked by MV3 CSP -->
+  <script src="login.js"></script>
+</body>
+</html>

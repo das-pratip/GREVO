@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "Grevo — GreenScore",
+  "version": "2.3",
+  "description": "AI-powered sustainability scoring for Amazon & Flipkart products.",
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*",
+    "https://*.onrender.com/*",
+    "https://*.railway.app/*",
+    "https://*.up.railway.app/*"
+  ],
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Grevo — Check Sustainability"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.in/*",
+        "https://www.amazon.com/*",
+        "https://www.flipkart.com/*"
+      ],
+      "js": [
+        "config.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "dashboard/index.html",
+        "dashboard/login.html",
+        "dashboard/script.js",
+        "dashboard/auth.js",
+        "dashboard/login.js",
+        "dashboard/styles.css",
+        "dashboard/libs/chart.umd.min.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

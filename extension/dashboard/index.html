@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grevo — Sustainability Dashboard</title>
+    <!-- Google Fonts removed: blocked by MV3 CSP. Fallback fonts used via CSS. -->
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Chart.js: local copy preferred (MV3 CSP). Falls back to CDN when opened as plain HTML. -->
+    <script src="libs/chart.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';document.head.appendChild(s);"></script>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 4C9.373 4 4 9.373 4 16c0 3.93 1.79 7.44 4.6 9.77C10.04 20.1 12.8 16.5 16 16.5c3.2 0 5.96 3.6 7.4 9.27C26.21 23.44 28 19.93 28 16c0-6.627-5.373-12-12-12z" fill="currentColor" opacity="0.3"/>
+              <path d="M16 16.5c-3.2 0-5.96 3.6-7.4 9.27A11.93 11.93 0 0016 28c2.97 0 5.69-1.08 7.8-2.86-1.44-5.67-4.2-9.14-7.8-9.14z" fill="currentColor"/>
+              <circle cx="16" cy="11" r="4" fill="currentColor" opacity="0.6"/>
+            </svg>
+          </div>
+          <span class="brand-name">Grevo</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-section-label">Main</p>
+        <a href="#" class="nav-item active" data-section="section-dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-section="section-products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          <span>Products</span>
+        </a>
+        <a href="#" class="nav-item" data-section="section-analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span>Analytics</span>
+        </a>
+        <a href="#" class="nav-item" data-section="section-greenscore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <span>GreenScore</span>
+        </a>
+
+        <p class="nav-section-label">Settings</p>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
+          </svg>
+          <span>Extension</span>
+        </a>
+        <a href="#" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M6 20v-2a6 6 0 0112 0v2"/>
+          </svg>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile" id="userProfile">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-details">
+            <p class="user-name"  id="userName">Loading…</p>
+            <p class="user-email" id="userEmail"></p>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" title="Sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+          Sign out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="navbar">
+        <div class="navbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h18M3 6h18M3 18h18"/>
+            </svg>
+          </button>
+          <div class="page-title-wrap">
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Your sustainability impact at a glance</p>
+          </div>
+        </div>
+        <div class="navbar-right">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="text" placeholder="Search products…" />
+          </div>
+          <button class="btn-icon" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            <span class="notification-dot"></span>
+          </button>
+          <div class="avatar">A</div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+
+        <!-- ── Dashboard Section ──────────────────────────── -->
+        <div class="page-section" id="section-dashboard">
+
+        <section class="stats-grid">
+          <div class="stat-card" id="card-total">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon--blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                </svg>
+              </div>
+              <span class="stat-trend stat-trend--up" id="trend-total">—</span>
+            </div>
+            <p class="stat-value" id="stat-total">0</p>
+            <p class="stat-label">Total Products Analyzed</p>
+            <div class="stat-bar"><div class="stat-bar-fill" id="bar-total" style="width:0%"></div></div>
+          </div>
+
+          <div class="stat-card" id="card-score">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon--green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+              </div>
+              <span class="stat-trend" id="trend-score">—</span>
+            </div>
+            <p class="stat-value" id="stat-score">—</p>
+            <p class="stat-label">Average GreenScore</p>
+            <div class="stat-bar"><div class="stat-bar-fill stat-bar-fill--green" id="bar-score" style="width:0%"></div></div>
+          </div>
+
+          <div class="stat-card" id="card-co2">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon--teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M17 14.5A5 5 0 0012 10a5 5 0 00-5 5c0 2 1 3.5 2.5 4.5M12 10V4M8 7l4-3 4 3"/>
+                </svg>
+              </div>
+              <span class="stat-trend stat-trend--up" id="trend-co2">—</span>
+            </div>
+            <p class="stat-value" id="stat-co2">0<span class="stat-unit">kg</span></p>
+            <p class="stat-label">CO₂ Saved</p>
+            <div class="stat-bar"><div class="stat-bar-fill stat-bar-fill--teal" id="bar-co2" style="width:0%"></div></div>
+          </div>
+
+          <div class="stat-card" id="card-switches">
+            <div class="stat-card-header">
+              <div class="stat-icon stat-icon--amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>
+                </svg>
+              </div>
+              <span class="stat-trend stat-trend--up" id="trend-switches">—</span>
+            </div>
+            <p class="stat-value" id="stat-switches">0</p>
+            <p class="stat-label">Eco Switches Made</p>
+            <div class="stat-bar"><div class="stat-bar-fill stat-bar-fill--amber" id="bar-switches" style="width:0%"></div></div>
+          </div>
+        </section>
+
+        <section class="charts-grid">
+          <div class="chart-card chart-card--wide">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-title">GreenScore Trend</h3>
+                <p class="chart-subtitle">Score over time across analyzed products</p>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-dot legend-dot--green"></span>
+                <span class="legend-label">Score</span>
+              </div>
+            </div>
+            <div class="chart-body">
+              <canvas id="trendChart"></canvas>
+              <div class="chart-empty" id="trendEmpty">
+                <div class="empty-icon">📈</div>
+                <p>No data yet. Analyze products with the Grevo extension to see trends.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-title">Category Distribution</h3>
+                <p class="chart-subtitle">Products by score range</p>
+              </div>
+            </div>
+            <div class="chart-body chart-body--pie">
+              <canvas id="pieChart"></canvas>
+              <div class="chart-empty" id="pieEmpty">
+                <div class="empty-icon">🥧</div>
+                <p>No data yet.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-card">
+          <div class="table-header">
+            <div>
+              <h3 class="chart-title">Product History</h3>
+              <p class="chart-subtitle">All products analyzed via Grevo extension</p>
+            </div>
+            <div class="table-actions">
+              <button class="btn-outline" id="seedDataBtn">Seed Demo Data</button>
+              <button class="btn-outline btn-danger" id="clearDataBtn">Clear All</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="product-table" id="productTable">
+              <thead>
+                <tr>
+                  <th>Product Name</th>
+                  <th>GreenScore</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody"></tbody>
+            </table>
+
+            <div class="table-empty" id="tableEmpty">
+              <div class="empty-state">
+                <div class="empty-icon-lg">🌱</div>
+                <h4>No products analyzed yet</h4>
+                <p>Install the Grevo Chrome extension and start analyzing products to see your sustainability history here.</p>
+                <button class="btn-primary" id="seedDataBtnAlt">Load Demo Data</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-footer" id="tableFooter" style="display:none">
+            <p class="table-count" id="tableCount"></p>
+            <div class="pagination" id="pagination"></div>
+          </div>
+        </section>
+        </div><!-- /section-dashboard -->
+
+        <!-- ── Products Section ──────────────────────────── -->
+        <div class="page-section" id="section-products" style="display:none">
+          <div class="section-header-banner">
+            <h2 class="section-banner-title">📦 Products</h2>
+            <p class="section-banner-sub">Full history of every product you've analyzed</p>
+          </div>
+          <section class="table-card" style="margin-top:0">
+            <div class="table-header">
+              <div>
+                <h3 class="chart-title">All Analyzed Products</h3>
+                <p class="chart-subtitle">Sorted by most recent</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="product-table" id="productsTable">
+                <thead>
+                  <tr>
+                    <th>Product Name</th>
+                    <th>GreenScore</th>
+                    <th>Material</th>
+                    <th>Packaging</th>
+                    <th>Recyclability</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+              <div class="table-empty" id="productsTableEmpty">
+                <div class="empty-state">
+                  <div class="empty-icon-lg">📦</div>
+                  <h4>No products yet</h4>
+                  <p>Analyze products with the extension to see them here.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div><!-- /section-products -->
+
+        <!-- ── Analytics Section ─────────────────────────── -->
+        <div class="page-section" id="section-analytics" style="display:none">
+          <div class="section-header-banner">
+            <h2 class="section-banner-title">📊 Analytics</h2>
+            <p class="section-banner-sub">Breakdown scores across all your products</p>
+          </div>
+          <section class="charts-grid" style="margin-top:0">
+            <div class="chart-card chart-card--wide">
+              <div class="chart-card-header">
+                <div>
+                  <h3 class="chart-title">Score Breakdown Averages</h3>
+                  <p class="chart-subtitle">Average breakdown scores across all products</p>
+                </div>
+              </div>
+              <div class="chart-body">
+                <canvas id="analyticsBarChart"></canvas>
+                <div class="chart-empty" id="analyticsBarEmpty">
+                  <div class="empty-icon">📊</div>
+                  <p>No data yet. Analyze products to see breakdown averages.</p>
+                </div>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <div>
+                  <h3 class="chart-title">Score Distribution</h3>
+                  <p class="chart-subtitle">Products by sustainability tier</p>
+                </div>
+              </div>
+              <div class="chart-body chart-body--pie">
+                <canvas id="analyticsPieChart"></canvas>
+                <div class="chart-empty" id="analyticsPieEmpty">
+                  <div class="empty-icon">🥧</div>
+                  <p>No data yet.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div><!-- /section-analytics -->
+
+        <!-- ── GreenScore Section ────────────────────────── -->
+        <div class="page-section" id="section-greenscore" style="display:none">
+          <div class="section-header-banner">
+            <h2 class="section-banner-title">🌱 GreenScore</h2>
+            <p class="section-banner-sub">Your sustainability score over time</p>
+          </div>
+          <section class="charts-grid" style="margin-top:0">
+            <div class="chart-card chart-card--wide">
+              <div class="chart-card-header">
+                <div>
+                  <h3 class="chart-title">GreenScore Trend</h3>
+                  <p class="chart-subtitle">Score over time across analyzed products</p>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-dot legend-dot--green"></span>
+                  <span class="legend-label">Score</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <canvas id="gsTrendChart"></canvas>
+                <div class="chart-empty" id="gsTrendEmpty">
+                  <div class="empty-icon">📈</div>
+                  <p>No data yet. Analyze products with the Grevo extension.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="table-card" style="margin-top:var(--sp-lg, 24px)">
+            <div class="table-header">
+              <div>
+                <h3 class="chart-title">Top Eco Products</h3>
+                <p class="chart-subtitle">Products with GreenScore ≥ 70</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="product-table" id="gsTopTable">
+                <thead>
+                  <tr>
+                    <th>Product Name</th>
+                    <th>GreenScore</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="gsTopTableBody"></tbody>
+              </table>
+              <div class="table-empty" id="gsTopTableEmpty">
+                <div class="empty-state">
+                  <div class="empty-icon-lg">🌿</div>
+                  <h4>No eco products yet</h4>
+                  <p>Products scoring 70+ will appear here.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div><!-- /section-greenscore -->
+
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="auth.js"></script>
+  </body>
+</html>
